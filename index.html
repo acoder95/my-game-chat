@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎮 بازی و چت با دوست</title>
+  <style>
+    body { font-family: Tahoma; background: #f0f4ff; max-width: 700px; margin: 20px auto; padding: 15px; }
+    #chat { background: white; border-radius: 12px; padding: 15px; height: 300px; overflow-y: auto; margin-bottom: 15px; }
+    .msg { margin: 8px 0; padding: 8px 12px; background: #e8edff; border-radius: 8px; }
+    input, button { padding: 10px; font-size: 16px; border-radius: 8px; border: 1px solid #ccc; }
+    button { background: #667eea; color: white; cursor: pointer; border: none; margin: 2px; }
+    #game { background: white; border-radius: 12px; padding: 20px; margin-bottom: 15px; text-align: center; }
+  </style>
+</head>
+<body>
+  <h1>🎮 بازی و چت با دوست</h1>
+  <div id="game">
+    <p>آخرین حرکت: <span id="lastMove">هیچ</span> | تعداد کل: <span id="count">0</span></p>
+    <button onclick="makeMove('سنگ')">سنگ</button>
+    <button onclick="makeMove('کاغذ')">کاغذ</button>
+    <button onclick="makeMove('قیچی')">قیچی</button>
+  </div>
+  <div id="chat"></div>
+  <input id="msgInput" placeholder="پیام خود را بنویسید...">
+  <button onclick="sendChat()">ارسال</button>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+
+    socket.on('chat', (text) => {
+      addMsg('💬 ' + text);
+    });
+
+    socket.on('gameUpdate', (state) => {
+      document.getElementById('lastMove').textContent = state.lastMove;
+      document.getElementById('count').textContent = state.count;
+    });
+
+    function sendChat() {
+      const input = document.getElementById('msgInput');
+      if (input.value) {
+        socket.emit('chat', input.value);
+        input.value = '';
+      }
+    }
+
+    function makeMove(move) {
+      socket.emit('move', move);
+    }
+
+    function addMsg(text) {
+      const div = document.createElement('div');
+      div.className = 'msg';
+      div.textContent = text;
+      document.getElementById('chat').appendChild(div);
+      div.scrollIntoView();
+    }
+  </script>
+</body>
+</html>
